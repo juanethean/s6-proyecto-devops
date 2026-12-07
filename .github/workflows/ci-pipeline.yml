@@ -33,7 +33,13 @@ jobs:
 
       - name: Verificar endpoints /health y /api/documentos en entorno de prueba
         run: |
-          docker compose -f compose.yaml up -d --build --wait
+          docker compose -f compose.yaml up -d --build
+          for i in $(seq 1 20); do
+            if curl -sf http://localhost:8080/health >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
           curl -sf http://localhost:8080/health
           curl -sf http://localhost:8080/api/documentos
           docker compose -f compose.yaml down
