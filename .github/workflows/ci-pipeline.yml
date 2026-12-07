@@ -1,0 +1,45 @@
+name: CI Pipeline Catalogo Administrativo
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-test-validate-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias y ejecutar pruebas de la API
+        run: |
+          pip install --no-cache-dir -r api/src/requirements.txt
+          python -m unittest discover -s api/tests -t . -v
+
+      - name: Validar configuracion de compose.yaml
+        run: docker compose -f compose.yaml config
+
+      - name: Construir imagenes de frontend y api
+        run: |
+          docker build -t s6-api-test ./api
+          docker build -t s6-frontend-test ./frontend
+
+      - name: Verificar endpoints /health y /api/documentos en entorno de prueba
+        run: |
+          docker compose -f compose.yaml up -d --build
+          sleep 4
+          curl -sf http://localhost:8080/health
+          curl -sf http://localhost:8080/api/documentos
+          docker compose -f compose.yaml down
+
+      - name: Despliegue simulado
+        run: |
+          echo "Simulacion de despliegue controlado completada para la unidad administrativa."
+          echo "Comando de referencia local: docker compose -f compose.yaml up -d --build"

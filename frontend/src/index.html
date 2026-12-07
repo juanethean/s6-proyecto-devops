@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo Administrativo - Unidad de Documentos</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; background: #f5f7fa; color: #1f2937; }
+    .card { background: #fff; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { border: 1px solid #e5e7eb; padding: 0.65rem; text-align: left; }
+    th { background: #eef2f7; }
+    .ok { color: #065f46; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Catálogo de Documentos Administrativos</h1>
+    <p>Consulta estandarizada de documentos vigentes, categorías y estado del servicio.</p>
+    <p>Estado API: <span id="estado-api" class="ok">Consultando...</span></p>
+    <label for="filtro-categoria">Filtrar por categoría:</label>
+    <select id="filtro-categoria" onchange="renderizar()">
+      <option value="TODAS">Todas</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Título</th>
+          <th>Categoría</th>
+          <th>Versión</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody id="tabla-documentos"></tbody>
+    </table>
+  </div>
+
+  <script>
+    let documentos = [];
+
+    async function cargarDatos() {
+      try {
+        const healthRes = await fetch("/health");
+        const healthData = await healthRes.json();
+        document.getElementById("estado-api").textContent = `Operativo (${healthData.status})`;
+
+        const docsRes = await fetch("/api/documentos");
+        const docsData = await docsRes.json();
+        documentos = docsData.documentos || [];
+
+        const select = document.getElementById("filtro-categoria");
+        const categorias = [...new Set(documentos.map(d => d.categoria))];
+        categorias.forEach(cat => {
+          const opt = document.createElement("option");
+          opt.value = cat;
+          opt.textContent = cat;
+          select.appendChild(opt);
+        });
+
+        renderizar();
+      } catch (err) {
+        document.getElementById("estado-api").textContent = "No disponible";
+      }
+    }
+
+    function renderizar() {
+      const filtro = document.getElementById("filtro-categoria").value;
+      const tbody = document.getElementById("tabla-documentos");
+      const filtrados = filtro === "TODAS"
+        ? documentos
+        : documentos.filter(d => d.categoria === filtro);
+
+      tbody.innerHTML = filtrados.map(d => `
+        <tr>
+          <td>${d.codigo}</td>
+          <td>${d.titulo}</td>
+          <td>${d.categoria}</td>
+          <td>${d.version}</td>
+          <td>${d.estado}</td>
+        </tr>
+      `).join("");
+    }
+
+    cargarDatos();
+  </script>
+</body>
+</html>
