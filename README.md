@@ -1,3 +1,5 @@
+[![CI Pipeline Catalogo Administrativo](https://github.com/juanethean/s6-proyecto-devops/actions/workflows/ci-pipeline.yml/badge.svg)](https://github.com/juanethean/s6-proyecto-devops/actions/workflows/ci-pipeline.yml)
+
 # Catálogo de Documentos Administrativos - Proyecto DevOps (Semana 6)
 
 Solución web local multicontenedor compuesta por un servicio **Frontend (`nginx:alpine`)** y una **API (`Python Flask`)**, orquestada con **Docker Compose** y automatizada mediante **GitHub Actions**.
