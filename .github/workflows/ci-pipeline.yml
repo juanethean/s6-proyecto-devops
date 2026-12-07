@@ -21,7 +21,7 @@ jobs:
       - name: Instalar dependencias y ejecutar pruebas de la API
         run: |
           pip install --no-cache-dir -r api/src/requirements.txt
-          python -m unittest discover -s api/tests -t . -v
+          PYTHONPATH=api/src python -m unittest discover -s api/tests -t . -v
 
       - name: Validar configuracion de compose.yaml
         run: docker compose -f compose.yaml config
@@ -33,8 +33,7 @@ jobs:
 
       - name: Verificar endpoints /health y /api/documentos en entorno de prueba
         run: |
-          docker compose -f compose.yaml up -d --build
-          sleep 4
+          docker compose -f compose.yaml up -d --build --wait
           curl -sf http://localhost:8080/health
           curl -sf http://localhost:8080/api/documentos
           docker compose -f compose.yaml down
